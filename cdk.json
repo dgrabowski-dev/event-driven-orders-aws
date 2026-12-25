@@ -1,0 +1,10 @@
+{
+  "app": "dotnet run --project infra/Orders.Cdk/Orders.Cdk.csproj",
+  "watch": {
+    "include": ["infra/**"]
+  },
+  "context": {
+    "alarmEmail": "",
+    "adotCollectorLayerArn": ""
+  }
+}

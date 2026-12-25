@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Orders.Core/Orders.Core.csproj" />
+    <Project Path="src/Orders.Infrastructure/Orders.Infrastructure.csproj" />
+    <Project Path="src/Orders.Api/Orders.Api.csproj" />
+    <Project Path="src/Orders.Processor/Orders.Processor.csproj" />
+  </Folder>
+  <Folder Name="/infra/">
+    <Project Path="infra/Orders.Cdk/Orders.Cdk.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Orders.LocalProcessor/Orders.LocalProcessor.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Orders.Tests/Orders.Tests.csproj" />
+    <Project Path="tests/Orders.IntegrationTests/Orders.IntegrationTests.csproj" />
+    <Project Path="tests/Orders.Cdk.Tests/Orders.Cdk.Tests.csproj" />
+  </Folder>
+</Solution>

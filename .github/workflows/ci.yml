@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  JSII_SILENCE_WARNING_UNTESTED_NODE_VERSION: "1"
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      # CDK runs on Node.js (jsii), for the stack tests and synth.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: dotnet restore OrderPipeline.slnx
+
+      - name: Check formatting
+        run: dotnet format OrderPipeline.slnx --verify-no-changes --no-restore
+
+      - run: dotnet build OrderPipeline.slnx -c Release --no-restore
+
+      - name: Unit tests
+        run: dotnet test tests/Orders.Tests -c Release --no-build
+
+      - name: Infrastructure tests (CDK assertions)
+        run: dotnet test tests/Orders.Cdk.Tests -c Release --no-build
+
+      # Testcontainers starts DynamoDB Local and ElasticMQ; GitHub's Ubuntu runners have Docker.
+      - name: Integration tests
+        run: dotnet test tests/Orders.IntegrationTests -c Release --no-build
+
+      - name: Check for vulnerable packages
+        run: |
+          dotnet list OrderPipeline.slnx package --vulnerable --include-transitive | tee vulnerable.txt
+          if grep -q "has the following vulnerable packages" vulnerable.txt; then
+            echo "::error::Vulnerable packages found"
+            exit 1
+          fi
+
+  synth:
+    runs-on: ubuntu-latest
+    needs: build-and-test
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Publish Lambda packages
+        run: bash scripts/publish-lambdas.sh
+
+      # Produces the CloudFormation template and assets a deployment would use, for review.
+      - name: CDK synth
+        run: npx --yes aws-cdk@2 synth --quiet
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cdk-out
+          path: cdk.out

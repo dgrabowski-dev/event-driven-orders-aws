@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- CDK constructs are "used" by being created, and CDK convention names stacks ...Stack. -->
+    <NoWarn>$(NoWarn);CA1806;CA1859;CA1711</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Amazon.CDK.Lib" />
+    <PackageReference Include="Constructs" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Orders.Cdk.Tests" />
+  </ItemGroup>
+</Project>
